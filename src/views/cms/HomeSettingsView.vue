@@ -3,12 +3,13 @@ import { onMounted, ref } from 'vue';
 import { ExternalLink, Save } from '@lucide/vue';
 import ImageUpload from '@/components/ImageUpload.vue';
 import { settingsApi } from '@/services/cms';
-import { errorMessage } from '@/services/api';
+import { errorMessage, fieldErrors } from '@/services/api';
 import { useToast } from '@/composables/useToast';
 
 const toast = useToast();
 const data = ref(null);
 const saving = ref(false);
+const errors = ref({});
 
 // Skema form: setiap section = satu kartu; tipe: text | textarea | number | date | image.
 const sections = [
@@ -83,6 +84,14 @@ const sections = [
     ],
   },
   {
+    key: 'whatsapp', title: 'Tombol Chat WhatsApp', desc: 'Tombol hijau di pojok kanan bawah beranda. Kosongkan nomor untuk menyembunyikan tombol.',
+    fields: [
+      { key: 'nomor', label: 'Nomor WhatsApp', placeholder: '08xxxxxxxxxx', hint: 'Format 08… atau 628…' },
+      { key: 'label', label: 'Teks Tombol', placeholder: 'Chat Pengurus RT' },
+      { key: 'pesan', label: 'Pesan Awal (otomatis terisi saat chat dibuka)', type: 'textarea', span: 2 },
+    ],
+  },
+  {
     key: 'footer', title: 'Footer & Jam Pelayanan', desc: '',
     fields: [
       { key: 'deskripsi', label: 'Deskripsi Singkat', type: 'textarea', span: 2 },
@@ -96,11 +105,13 @@ const sections = [
 
 async function save() {
   saving.value = true;
+  errors.value = {};
   try {
     const res = await settingsApi.saveHome(data.value);
     data.value = res.data;
     toast.success(res.message);
   } catch (err) {
+    errors.value = fieldErrors(err);
     toast.error(errorMessage(err));
   } finally {
     saving.value = false;
@@ -144,7 +155,9 @@ onMounted(async () => {
           <ImageUpload v-if="f.type === 'image'" v-model="data[sec.key][f.key]" :ratio="f.ratio" />
           <textarea v-else-if="f.type === 'textarea'" v-model="data[sec.key][f.key]" class="input" rows="3" />
           <input v-else-if="f.type === 'number'" v-model.number="data[sec.key][f.key]" type="number" min="0" class="input" />
-          <input v-else v-model="data[sec.key][f.key]" :type="f.type || 'text'" class="input" />
+          <input v-else v-model="data[sec.key][f.key]" :type="f.type || 'text'" :placeholder="f.placeholder" class="input" :class="{ 'input--invalid': errors[`${sec.key}.${f.key}`] }" />
+          <span v-if="errors[`${sec.key}.${f.key}`]" class="field__error">{{ errors[`${sec.key}.${f.key}`] }}</span>
+          <span v-else-if="f.hint" class="field__hint">{{ f.hint }}</span>
         </div>
       </div>
     </section>

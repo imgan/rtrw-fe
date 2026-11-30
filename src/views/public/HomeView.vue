@@ -7,6 +7,7 @@ import {
   UserRound, UserCog, Users, Wallet, Wifi, X,
 } from '@lucide/vue';
 import HeroSlider from '@/components/HeroSlider.vue';
+import WhatsAppButton from '@/components/WhatsAppButton.vue';
 import PhotoLightbox from '@/components/PhotoLightbox.vue';
 import api, { assetUrl, errorMessage } from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
@@ -403,6 +404,8 @@ onMounted(async () => {
       </section>
     </main>
 
+    <WhatsAppButton v-if="s?.whatsapp?.nomor" :nomor="s.whatsapp.nomor" :label="s.whatsapp.label" :pesan="s.whatsapp.pesan" class="no-print" />
+
     <PhotoLightbox v-if="gallery" :photos="gallery.photos" :title="gallery.title" @close="gallery = null" />
 
     <!-- Footer -->
@@ -649,7 +652,8 @@ td { padding: 15px 22px; border-top: 1px solid var(--border); }
   body.print-kas .site-header,
   body.print-kas .site-footer,
   body.print-kas main > section:not(#kas),
-  body.print-kas .no-print { display: none !important; }
+  body.print-kas .no-print,
+  .wa-float { display: none !important; }
   body.print-kas .section { margin-top: 0; }
 }
 </style>
