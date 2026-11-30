@@ -3,7 +3,7 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
   CircleAlert, Eye, EyeOff, FileText, Headset, House, IdCard, Info, Lock, LockKeyhole,
-  LogIn, Megaphone, MessageSquareText, PhoneCall, Shield, ShieldCheck, TreePine, UserCog, UserRound, Wallet,
+  LogIn, Megaphone, PhoneCall, Shield, ShieldCheck, TreePine, UserCog, UserRound, Wallet,
 } from '@lucide/vue';
 import BrandHeader from '@/components/BrandHeader.vue';
 import { useAuthStore } from '@/stores/auth';
@@ -66,7 +66,9 @@ async function submit() {
       : { portal: 'warga', identifier: form.identifier.trim(), pin: form.pin, remember: form.remember };
     const res = await auth.login(payload);
     toast.success(res.message);
-    router.replace(route.query.redirect || '/cms');
+    // Hanya path internal; mencegah redirect ke situs lain lewat ?redirect=.
+    const redirect = String(route.query.redirect || '');
+    router.replace(/^\/(?![\/\\])/.test(redirect) ? redirect : '/cms');
   } catch (err) {
     errors.value = fieldErrors(err);
     formError.value = errorMessage(err);
@@ -277,7 +279,7 @@ onMounted(async () => {
             </div>
             <span v-if="errors.pin" class="field__error">{{ errors.pin }}</span>
             <span v-else class="field__hint">
-              PIN bawaan awal adalah 6 digit tanggal &amp; bulan lahir Anda (DDMMYY) atau yang telah diubah.
+              PIN diberikan oleh pengurus RT dan wajib diganti saat pertama kali masuk.
             </span>
           </div>
           </template>
@@ -295,14 +297,6 @@ onMounted(async () => {
             <LogIn v-else :size="20" />
             {{ portal === 'warga' ? 'Masuk ke Portal Warga' : 'Masuk ke Panel Pengurus' }}
           </button>
-
-          <template v-if="!isStaff">
-            <div class="divider"><span>ATAU MASUK CEPAT</span></div>
-
-            <button type="button" class="btn btn--outline btn--block btn--lg" @click="comingSoon('Masuk via OTP WhatsApp')">
-              <MessageSquareText :size="20" /> Masuk via Kode OTP WhatsApp Warga
-            </button>
-          </template>
         </form>
 
         <div class="notice">
@@ -537,8 +531,6 @@ onMounted(async () => {
 .secure { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 15px; }
 .secure svg { color: var(--primary); }
 
-.divider { display: flex; align-items: center; gap: 18px; color: var(--muted); font-size: 14px; font-weight: 600; letter-spacing: 0.04em; }
-.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
 .form .btn--lg { font-size: 17px; }
 
 .alert-error {

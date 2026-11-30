@@ -8,6 +8,7 @@ const resource = (path) => ({
 });
 
 export const announcementsApi = resource('/cms/announcements');
+export const slidersApi = resource('/cms/sliders');
 export const activitiesApi = resource('/cms/activities');
 export const facilitiesApi = resource('/cms/facilities');
 export const contactsApi = resource('/cms/contacts');

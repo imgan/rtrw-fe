@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
-  CalendarDays, Building2, FileText, Globe, Hammer, House, KeyRound, ReceiptText, LayoutDashboard, LogOut, Menu, Megaphone, PhoneCall, ShieldCheck, UserCog, Users,
+  CalendarDays, Building2, LockKeyhole, FileText, GalleryHorizontal, Globe, Hammer, House, KeyRound, ReceiptText, LayoutDashboard, LogOut, Menu, Megaphone, PhoneCall, ShieldCheck, UserCog, Users,
   Wallet, X,
 } from '@lucide/vue';
 import { useAuthStore } from '@/stores/auth';
@@ -25,6 +25,7 @@ const sections = [
     items: [
       { label: 'Surat Saya', icon: FileText, to: { name: 'my-letters' } },
       { label: 'Pembayaran Saya', icon: ReceiptText, to: { name: 'my-payments' } },
+      { label: 'Akun Saya', icon: LockKeyhole, to: { name: 'account' } },
     ],
   },
   {
@@ -39,6 +40,7 @@ const sections = [
     title: 'Konten Beranda',
     items: [
       { label: 'Pengaturan Beranda', icon: House, to: { name: 'cms-home' }, permission: 'home.manage' },
+      { label: 'Slider Beranda', icon: GalleryHorizontal, to: { name: 'cms-sliders' }, permission: 'home.manage' },
       { label: 'Pengumuman', icon: Megaphone, to: { name: 'cms-announcements' }, permission: 'announcements.manage' },
       { label: 'Kegiatan Warga', icon: CalendarDays, to: { name: 'cms-activities' }, permission: 'activities.manage' },
       { label: 'Fasilitas Umum', icon: Building2, to: { name: 'cms-facilities' }, permission: 'facilities.manage' },

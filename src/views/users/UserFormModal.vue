@@ -56,7 +56,7 @@ async function submit() {
     if (isSelf.value) delete payload.role_id;
     const res = isEdit.value ? await usersApi.update(props.user.id, payload) : await usersApi.create(payload);
     toast.success(res.message);
-    emit('saved', res.data);
+    emit('saved', res);
   } catch (err) {
     errors.value = fieldErrors(err);
     toast.error(errorMessage(err));
@@ -114,7 +114,7 @@ async function submit() {
           placeholder="6 digit" @input="onlyDigits('pin', 6)($event)" />
         <span v-if="errors.pin" class="field__error">{{ errors.pin }}</span>
         <span v-else class="field__hint">
-          {{ isEdit ? 'Kosongkan bila tidak diubah.' : 'Kosongkan untuk memakai tanggal lahir (DDMMYY).' }}
+          {{ isEdit ? 'Kosongkan bila tidak diubah.' : 'Kosongkan untuk membuat PIN acak.' }} Pemilik akun wajib menggantinya saat login.
         </span>
       </div>
       <div class="field">

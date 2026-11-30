@@ -38,6 +38,12 @@ const routes = [
         meta: { title: 'Pengumuman & Woro-Woro', permission: 'announcements.manage' },
       },
       {
+        path: 'slider',
+        name: 'cms-sliders',
+        component: () => import('@/views/cms/SlidersView.vue'),
+        meta: { title: 'Slider Beranda', permission: 'home.manage' },
+      },
+      {
         path: 'kegiatan',
         name: 'cms-activities',
         component: () => import('@/views/cms/ActivitiesView.vue'),
@@ -100,6 +106,12 @@ const routes = [
         meta: { title: 'Surat Saya' },
       },
       {
+        path: 'akun',
+        name: 'account',
+        component: () => import('@/views/AccountView.vue'),
+        meta: { title: 'Akun Saya' },
+      },
+      {
         path: 'role',
         name: 'cms-roles',
         component: () => import('@/views/roles/RolesView.vue'),
@@ -141,6 +153,7 @@ router.beforeEach(async (to) => {
       return { name: 'login' };
     }
   }
+  if (auth.mustChange && to.name !== 'account') return { name: 'account' };
   if (to.meta.permission && !auth.can(...[].concat(to.meta.permission))) return { name: 'dashboard' };
   return true;
 });
