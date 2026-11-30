@@ -6,6 +6,7 @@ import {
   FileText, House, Images, Landmark, Megaphone, MapPin, Menu, MessageSquare, Phone, Shield, ShieldAlert, ShieldCheck,
   UserRound, UserCog, Users, Wallet, Wifi, X,
 } from '@lucide/vue';
+import HeroSlider from '@/components/HeroSlider.vue';
 import PhotoLightbox from '@/components/PhotoLightbox.vue';
 import api, { assetUrl, errorMessage } from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
@@ -104,6 +105,11 @@ onMounted(async () => {
     <div v-else-if="!home" class="container state"><span class="loader" /> Memuat informasi warga…</div>
 
     <main v-else>
+      <!-- Slider -->
+      <div v-if="home.sliders?.length" class="container slider-section">
+        <HeroSlider :slides="home.sliders" />
+      </div>
+
       <!-- Hero -->
       <section id="profil" class="container hero">
         <div class="card hero__main">
@@ -462,6 +468,10 @@ onMounted(async () => {
 
 .state { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 50vh; color: var(--muted); flex-direction: column; }
 .loader { width: 28px; height: 28px; border: 3px solid var(--primary-soft); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+
+/* Slider */
+.slider-section { margin-top: 28px; }
+.slider-section + .hero { margin-top: 24px; }
 
 /* Hero */
 .hero { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 24px; margin-top: 28px; }

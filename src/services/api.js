@@ -10,8 +10,16 @@ const api = axios.create({
 
 const BACKEND_ORIGIN = API_URL.replace(/\/api\/?$/, '');
 
-/** Berkas unggahan dilayani backend; aset /images milik frontend tetap relatif. */
-export const assetUrl = (path) => (path?.startsWith('/uploads/') ? `${BACKEND_ORIGIN}${path}` : path);
+/**
+ * Berkas unggahan dilayani backend; aset /images milik frontend tetap relatif.
+ * Selain path internal dan URL https, nilai ditolak (mis. javascript:) agar aman dipakai di href/src.
+ */
+export function assetUrl(path) {
+  if (!path) return '';
+  if (path.startsWith('/uploads/')) return `${BACKEND_ORIGIN}${path}`;
+  if (/^\/(?![\/\\])/.test(path) || /^https:\/\//.test(path)) return path;
+  return '';
+}
 
 api.interceptors.request.use((config) => {
   const token = tokenStorage.get();
@@ -26,6 +34,10 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !isLogin && tokenStorage.get()) {
       tokenStorage.clear();
       window.location.href = '/login?expired=1';
+    }
+    // Kredensial sementara belum diganti: arahkan ke halaman akun.
+    if (error.response?.data?.reason === 'MUST_CHANGE_CREDENTIAL' && window.location.pathname !== '/cms/akun') {
+      window.location.href = '/cms/akun';
     }
     return Promise.reject(error);
   }

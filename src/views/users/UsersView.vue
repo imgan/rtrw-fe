@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted, reactive, ref, watch } from 'vue';
-import { ChevronLeft, ChevronRight, KeyRound, Pencil, Plus, Search, Trash2, Users } from '@lucide/vue';
+import { ChevronLeft, ChevronRight, Copy, KeyRound, LockKeyhole, Pencil, Plus, Search, Trash2, Users } from '@lucide/vue';
 import BaseModal from '@/components/BaseModal.vue';
 import UserFormModal from './UserFormModal.vue';
 import { usersApi } from '@/services/users';
@@ -26,7 +26,12 @@ const roles = ref([]);
 
 const formOpen = ref(false);
 const editing = ref(null);
-const confirm = ref(null); // { type: 'delete' | 'reset', user }
+const confirm = ref(null); // { type: 'delete' | 'reset' | 'password', user }
+const CONFIRM = {
+  delete: { title: 'Hapus Data Warga', action: 'Ya, Hapus', run: (u) => usersApi.remove(u.id) },
+  reset: { title: 'Reset PIN Warga', action: 'Reset PIN', run: (u) => usersApi.resetPin(u.id) },
+  password: { title: 'Reset Password Pengurus', action: 'Reset Password', run: (u) => usersApi.resetPassword(u.id) },
+};
 const busy = ref(false);
 
 const hunianLabel = { tetap: 'Tetap', kontrak: 'Kontrak', kost: 'Kost' };
@@ -71,9 +76,20 @@ function openEdit(user) {
   editing.value = user;
   formOpen.value = true;
 }
-function onSaved() {
+// Kredensial acak dari server hanya ditampilkan sekali di dialog ini.
+const credential = ref(null); // { user, jenis, nilai }
+function onSaved(res) {
   formOpen.value = false;
+  if (res?.credential) credential.value = { user: res.data, ...res.credential };
   load();
+}
+async function copyCredential() {
+  try {
+    await navigator.clipboard.writeText(credential.value.nilai);
+    toast.success('Disalin ke clipboard');
+  } catch {
+    toast.error('Gagal menyalin, salin manual.');
+  }
 }
 
 // Sama dengan aturan backend: hanya boleh mengelola akun yang hak aksesnya tidak melebihi milik sendiri.
@@ -85,9 +101,10 @@ async function runConfirm() {
   const { type, user } = confirm.value;
   busy.value = true;
   try {
-    const res = type === 'delete' ? await usersApi.remove(user.id) : await usersApi.resetPin(user.id);
+    const res = await CONFIRM[type].run(user);
     toast.success(res.message);
     confirm.value = null;
+    if (res.credential) credential.value = { user, ...res.credential };
     if (type === 'delete' && rows.value.length === 1 && filters.page > 1) filters.page--;
     load();
   } catch (err) {
@@ -204,6 +221,14 @@ onMounted(async () => {
                   <KeyRound :size="15" />
                 </button>
                 <button
+                  v-if="u.username"
+                  class="btn btn--icon btn--ghost"
+                  title="Reset Password"
+                  @click="confirm = { type: 'password', user: u }"
+                >
+                  <LockKeyhole :size="15" />
+                </button>
+                <button
                   class="btn btn--icon btn--ghost danger"
                   title="Hapus"
                   :disabled="isSelf(u)"
@@ -241,20 +266,41 @@ onMounted(async () => {
     </div>
   </div>
 
+  <BaseModal v-if="credential" :title="`${credential.jenis} Sementara`" width="440px" @close="credential = null">
+    <p class="confirm-text">
+      {{ credential.jenis }} sementara untuk <strong>{{ credential.user.nama }}</strong>
+      <template v-if="credential.jenis === 'Password'">(@{{ credential.user.username }})</template>:
+    </p>
+    <div class="secret">
+      <code>{{ credential.nilai }}</code>
+      <button class="btn btn--ghost btn--sm" @click="copyCredential"><Copy :size="14" /> Salin</button>
+    </div>
+    <p class="confirm-text secret__note">
+      Berikan langsung ke pemilik akun. Nilai ini hanya ditampilkan sekali dan wajib diganti saat login berikutnya.
+    </p>
+    <template #footer>
+      <button class="btn btn--primary" @click="credential = null">Selesai</button>
+    </template>
+  </BaseModal>
+
   <UserFormModal v-if="formOpen" :user="editing" :roles="roles" @close="formOpen = false" @saved="onSaved" />
 
   <BaseModal
     v-if="confirm"
-    :title="confirm.type === 'delete' ? 'Hapus Data Warga' : 'Reset PIN Warga'"
+    :title="CONFIRM[confirm.type].title"
     width="440px"
     @close="confirm = null"
   >
     <p v-if="confirm.type === 'delete'" class="confirm-text">
       Data <strong>{{ confirm.user.nama }}</strong> beserta akun portalnya akan dihapus permanen. Lanjutkan?
     </p>
+    <p v-else-if="confirm.type === 'password'" class="confirm-text">
+      Password akun <strong>@{{ confirm.user.username }}</strong> ({{ confirm.user.nama }}) akan diganti dengan password
+      acak sementara. Semua sesi login akun ini akan dikeluarkan.
+    </p>
     <p v-else class="confirm-text">
-      PIN <strong>{{ confirm.user.nama }}</strong> akan direset ke tanggal lahir (DDMMYY), atau 123456 bila tanggal
-      lahir belum diisi.
+      PIN <strong>{{ confirm.user.nama }}</strong> akan diganti dengan PIN acak sementara. Semua sesi login akun ini
+      akan dikeluarkan.
     </p>
     <template #footer>
       <button class="btn btn--ghost" @click="confirm = null">Batal</button>
@@ -265,13 +311,16 @@ onMounted(async () => {
         @click="runConfirm"
       >
         <span v-if="busy" class="spinner" />
-        {{ confirm.type === 'delete' ? 'Ya, Hapus' : 'Reset PIN' }}
+        {{ CONFIRM[confirm.type].action }}
       </button>
     </template>
   </BaseModal>
 </template>
 
 <style scoped>
+.secret { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--surface-muted); border: 1px dashed var(--border); }
+.secret code { font-size: 20px; font-weight: 700; letter-spacing: 0.08em; user-select: all; }
+.secret__note { margin-top: 12px; font-size: 13px; color: var(--muted); }
 .toolbar {
   display: flex;
   justify-content: space-between;

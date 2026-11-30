@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
-import { Building2, CalendarDays, FileText, Globe, Hammer, House, KeyRound, ReceiptText, Megaphone, PhoneCall, UserCog, Users, Wallet } from '@lucide/vue';
+import { Building2, CalendarDays, FileText, GalleryHorizontal, Globe, Hammer, House, KeyRound, ReceiptText, Megaphone, PhoneCall, UserCog, Users, Wallet } from '@lucide/vue';
 import { useAuthStore } from '@/stores/auth';
 
 const auth = useAuthStore();
@@ -13,6 +13,7 @@ const allModules = [
   { icon: ReceiptText, title: 'Pembayaran Warga', desc: 'Catat, cari, dan cetak pembayaran bulanan warga.', to: 'cms-payments', permission: 'payments.manage' },
   { icon: Hammer, title: 'Pembangunan Lingkungan', desc: 'Catat kegiatan pembangunan, SK, jadwal, dan nilai projek.', to: 'cms-projects', permission: 'projects.manage' },
   { icon: House, title: 'Pengaturan Beranda', desc: 'Ubah sambutan, statistik warga, kartu siaga, denah wilayah, dan footer.', to: 'cms-home', permission: 'home.manage' },
+  { icon: GalleryHorizontal, title: 'Slider Beranda', desc: 'Atur gambar slider di bagian paling atas beranda publik.', to: 'cms-sliders', permission: 'home.manage' },
   { icon: Megaphone, title: 'Pengumuman', desc: 'Terbitkan woro-woro kerja bakti, kesehatan, dan keamanan lingkungan.', to: 'cms-announcements', permission: 'announcements.manage' },
   { icon: CalendarDays, title: 'Kegiatan Warga', desc: 'Catat agenda dan dokumentasi foto kegiatan untuk beranda.', to: 'cms-activities', permission: 'activities.manage' },
   { icon: Building2, title: 'Fasilitas Umum', desc: 'Kelola daftar, kondisi, dan foto fasilitas lingkungan.', to: 'cms-facilities', permission: 'facilities.manage' },
