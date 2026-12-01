@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import { tokenStorage } from '@/services/tokenStorage';
 
 const routes = [
   {
@@ -144,13 +145,14 @@ router.beforeEach(async (to) => {
   if (to.meta.guestOnly && auth.isAuthenticated) return { name: 'dashboard' };
   if (!to.matched.some((r) => r.meta.requiresAuth)) return true;
   if (!auth.isAuthenticated) return { name: 'login', query: { redirect: to.fullPath } };
+  auth.token = tokenStorage.get(); // tab lain mungkin sudah memperpanjang atau mengganti token
 
   if (!auth.user) {
     try {
       await auth.fetchMe();
     } catch {
       auth.logout();
-      return { name: 'login' };
+      return { name: 'login', query: { expired: '1', redirect: to.fullPath } };
     }
   }
   if (auth.mustChange && to.name !== 'account') return { name: 'account' };

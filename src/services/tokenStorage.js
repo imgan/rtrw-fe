@@ -1,4 +1,5 @@
-// "Ingat sesi" → localStorage, selain itu sessionStorage (hilang saat tab ditutup).
+// Token selalu di localStorage agar ikut ke tab baru (mis. dari "Lihat Beranda Publik").
+// "Ingat sesi" menentukan masa berlaku token di server (8 jam atau 30 hari), bukan tempat simpannya.
 const KEY = 'wh_token';
 
 function safe(fn, fallback = null) {
@@ -11,10 +12,12 @@ function safe(fn, fallback = null) {
 
 export const tokenStorage = {
   get: () => safe(() => localStorage.getItem(KEY) || sessionStorage.getItem(KEY)),
-  isRemembered: () => safe(() => Boolean(localStorage.getItem(KEY)), false),
-  set(token, remember) {
+  isRemembered() {
+    return safe(() => JSON.parse(atob(this.get().split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).rem === true, false);
+  },
+  set(token) {
     this.clear();
-    safe(() => (remember ? localStorage : sessionStorage).setItem(KEY, token));
+    safe(() => localStorage.setItem(KEY, token));
   },
   clear() {
     safe(() => localStorage.removeItem(KEY));

@@ -29,13 +29,33 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Server mengirim token baru saat sesi mendekati habis; simpan agar sesi aktif terus diperpanjang.
+// Hanya bila request itu memakai token yang masih tersimpan, supaya respons lama tidak menimpa
+// token yang lebih baru (mis. setelah ganti password atau login ulang di tab lain).
+function renewSession(res) {
+  const token = res?.headers?.['x-session-token'];
+  const current = tokenStorage.get();
+  if (token && current && res.config?.headers?.Authorization === `Bearer ${current}`) tokenStorage.set(token);
+}
+
+/** URL halaman login yang membawa pengguna kembali ke halaman saat ini setelah masuk lagi. */
+export function loginUrl(expired = true) {
+  const back = window.location.pathname.startsWith('/cms') ? window.location.pathname + window.location.search : '';
+  const query = new URLSearchParams({ ...(expired && { expired: '1' }), ...(back && { redirect: back }) });
+  return `/login${query.size ? `?${query}` : ''}`;
+}
+
 api.interceptors.response.use(
-  (res) => res,
+  (res) => {
+    renewSession(res);
+    return res;
+  },
   (error) => {
+    renewSession(error.response);
     const isLogin = error.config?.url?.includes('/auth/login');
     if (error.response?.status === 401 && !isLogin && tokenStorage.get()) {
       tokenStorage.clear();
-      window.location.href = '/login?expired=1';
+      window.location.href = loginUrl();
     }
     // Kredensial sementara belum diganti: arahkan ke halaman akun.
     if (error.response?.data?.reason === 'MUST_CHANGE_CREDENTIAL' && window.location.pathname !== '/cms/akun') {

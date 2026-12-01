@@ -27,7 +27,7 @@ export const useAuthStore = defineStore('auth', {
     /** payload: { portal: 'pengurus', username, password } | { portal: 'warga', identifier, pin } + remember */
     async login(payload) {
       const { data } = await api.post('/auth/login', payload);
-      tokenStorage.set(data.token, payload.remember);
+      tokenStorage.set(data.token);
       this.token = data.token;
       this.user = data.user;
       return data;
@@ -41,7 +41,7 @@ export const useAuthStore = defineStore('auth', {
     async changeCredential(kind, payload) {
       const remember = tokenStorage.isRemembered();
       const { data } = await api.put(kind === 'pin' ? '/auth/change-pin' : '/auth/change-password', { ...payload, remember });
-      tokenStorage.set(data.token, remember);
+      tokenStorage.set(data.token);
       this.token = data.token;
       this.user = data.user;
       return data;
