@@ -1,4 +1,5 @@
 <script setup>
+import ComboBox from '@/components/ComboBox.vue';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { ArrowDown, ArrowUp, Landmark, Pencil, Plus, Printer, Search, Trash2, Wallet } from '@lucide/vue';
 import BaseModal from '@/components/BaseModal.vue';
@@ -191,8 +192,7 @@ onMounted(() => Promise.all([load(), loadSummary()]));
       </div>
       <div class="field span-2">
         <label class="field__label">Kategori *</label>
-        <input v-model="form.kategori" class="input" list="cash-cats" placeholder="mis. Iuran Warga, Operasional" :class="{ 'input--invalid': errors.kategori }" />
-        <datalist id="cash-cats"><option v-for="c in categories" :key="c" :value="c" /></datalist>
+        <ComboBox v-model="form.kategori" :options="categories" placeholder="mis. Iuran Warga, Operasional" :invalid="!!errors.kategori" />
         <span v-if="errors.kategori" class="field__error">{{ errors.kategori }}</span>
       </div>
       <div class="field span-2">

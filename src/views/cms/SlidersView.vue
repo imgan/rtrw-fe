@@ -1,4 +1,5 @@
 <script setup>
+import ComboBox from '@/components/ComboBox.vue';
 import { onMounted, reactive, ref } from 'vue';
 import { GalleryHorizontal, Pencil, Plus, Search, Trash2 } from '@lucide/vue';
 import BaseModal from '@/components/BaseModal.vue';
@@ -125,8 +126,7 @@ onMounted(load);
       </div>
       <div class="field">
         <label class="field__label">Tautan Tombol</label>
-        <input v-model="form.tautan" class="input" list="slider-links" placeholder="#kegiatan atau https://…" :class="{ 'input--invalid': errors.tautan }" />
-        <datalist id="slider-links"><option v-for="l in linkPresets" :key="l" :value="l" /></datalist>
+        <ComboBox v-model="form.tautan" :options="linkPresets" placeholder="#kegiatan atau https://…" :invalid="!!errors.tautan" />
         <span v-if="errors.tautan" class="field__error">{{ errors.tautan }}</span>
       </div>
       <div class="field">

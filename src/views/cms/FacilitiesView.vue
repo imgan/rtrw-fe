@@ -1,4 +1,5 @@
 <script setup>
+import ComboBox from '@/components/ComboBox.vue';
 import { onMounted, reactive, ref } from 'vue';
 import { Building2, ImageOff, Pencil, Plus, Search, Trash2 } from '@lucide/vue';
 import BaseModal from '@/components/BaseModal.vue';
@@ -120,8 +121,7 @@ onMounted(load);
       </div>
       <div class="field">
         <label class="field__label">Kategori *</label>
-        <input v-model="form.kategori" class="input" list="facility-cats" :class="{ 'input--invalid': errors.kategori }" />
-        <datalist id="facility-cats"><option v-for="c in presetCategories" :key="c" :value="c" /></datalist>
+        <ComboBox v-model="form.kategori" :options="presetCategories" :invalid="!!errors.kategori" />
         <span v-if="errors.kategori" class="field__error">{{ errors.kategori }}</span>
       </div>
       <div class="field">

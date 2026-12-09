@@ -1,4 +1,5 @@
 <script setup>
+import ComboBox from '@/components/ComboBox.vue';
 import { reactive, ref } from 'vue';
 import { ArrowRight } from '@lucide/vue';
 import BaseModal from '@/components/BaseModal.vue';
@@ -74,13 +75,11 @@ async function submit() {
       </div>
       <div class="field">
         <label class="field__label">Keterangan Pejabat Lama</label>
-        <input v-model="form.keterangan_lama" class="input" list="reasons-old" />
-        <datalist id="reasons-old"><option v-for="r in reasonsOld" :key="r" :value="r" /></datalist>
+        <ComboBox v-model="form.keterangan_lama" :options="reasonsOld" />
       </div>
       <div class="field">
         <label class="field__label">Keterangan Pejabat Baru</label>
-        <input v-model="form.keterangan_baru" class="input" list="reasons-new" />
-        <datalist id="reasons-new"><option v-for="r in reasonsNew" :key="r" :value="r" /></datalist>
+        <ComboBox v-model="form.keterangan_baru" :options="reasonsNew" />
       </div>
 
       <div class="section span-2">Data Pejabat Baru</div>

@@ -1,4 +1,5 @@
 <script setup>
+import ComboBox from '@/components/ComboBox.vue';
 import { onMounted, reactive, ref } from 'vue';
 import { Megaphone, Pencil, Plus, Search, Trash2 } from '@lucide/vue';
 import BaseModal from '@/components/BaseModal.vue';
@@ -124,8 +125,7 @@ onMounted(load);
     <form id="ann-form" class="form-grid" novalidate @submit.prevent="save">
       <div class="field">
         <label class="field__label">Kategori *</label>
-        <input v-model="form.kategori" class="input" list="ann-cats" :class="{ 'input--invalid': errors.kategori }" />
-        <datalist id="ann-cats"><option v-for="c in presetCategories" :key="c" :value="c" /></datalist>
+        <ComboBox v-model="form.kategori" :options="presetCategories" :invalid="!!errors.kategori" />
         <span v-if="errors.kategori" class="field__error">{{ errors.kategori }}</span>
       </div>
       <div class="field">

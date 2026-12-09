@@ -1,4 +1,5 @@
 <script setup>
+import ComboBox from '@/components/ComboBox.vue';
 import { reactive, ref } from 'vue';
 import BaseModal from '@/components/BaseModal.vue';
 import ImageUpload from '@/components/ImageUpload.vue';
@@ -77,8 +78,7 @@ async function submit() {
       </div>
       <div class="field">
         <label class="field__label">Label Kartu</label>
-        <input v-model="form.label" class="input" list="official-labels" />
-        <datalist id="official-labels"><option v-for="l in labelPresets" :key="l" :value="l" /></datalist>
+        <ComboBox v-model="form.label" :options="labelPresets" />
       </div>
       <div class="field">
         <label class="field__label">NIK</label>
