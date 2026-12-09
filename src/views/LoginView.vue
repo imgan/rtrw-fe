@@ -288,7 +288,7 @@ onMounted(async () => {
             </div>
             <span v-if="errors.pin" class="field__error">{{ errors.pin }}</span>
             <span v-else class="field__hint">
-              PIN diberikan oleh pengurus RT dan wajib diganti saat pertama kali masuk.
+              PIN diberikan oleh pengurus RT. Bisa diganti kapan saja di menu Akun Saya.
             </span>
           </div>
           </template>

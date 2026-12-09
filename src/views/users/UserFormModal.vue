@@ -114,7 +114,7 @@ async function submit() {
           placeholder="6 digit" @input="onlyDigits('pin', 6)($event)" />
         <span v-if="errors.pin" class="field__error">{{ errors.pin }}</span>
         <span v-else class="field__hint">
-          {{ isEdit ? 'Kosongkan bila tidak diubah.' : 'Kosongkan untuk membuat PIN acak.' }} Pemilik akun wajib menggantinya saat login.
+          {{ isEdit ? 'Kosongkan bila tidak diubah.' : 'Kosongkan untuk membuat PIN acak.' }} Pemilik akun bisa menggantinya sendiri di Akun Saya.
         </span>
       </div>
       <div class="field">

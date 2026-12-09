@@ -276,7 +276,8 @@ onMounted(async () => {
       <button class="btn btn--ghost btn--sm" @click="copyCredential"><Copy :size="14" /> Salin</button>
     </div>
     <p class="confirm-text secret__note">
-      Berikan langsung ke pemilik akun. Nilai ini hanya ditampilkan sekali dan wajib diganti saat login berikutnya.
+      Berikan langsung ke pemilik akun. Nilai ini hanya ditampilkan sekali.
+      <template v-if="credential.jenis === 'Password'">Password ini wajib diganti saat login berikutnya.</template>
     </p>
     <template #footer>
       <button class="btn btn--primary" @click="credential = null">Selesai</button>

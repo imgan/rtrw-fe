@@ -93,7 +93,7 @@ onMounted(async () => {
       <div class="container header-inner">
         <RouterLink to="/" class="brand">
           <span class="brand__logo"><ShieldCheck :size="20" /></span>
-          <span>
+          <span class="brand__text">
             <strong>{{ s?.site.nama || 'RT 04 / RW 08 Sukamaju' }}</strong>
             <small>{{ s?.site.wilayah }}</small>
           </span>
@@ -495,7 +495,8 @@ onMounted(async () => {
 .nav a { padding: 8px 12px; white-space: nowrap; font-size: 14px; color: var(--muted); font-weight: 500; border-bottom: 2px solid transparent; }
 .nav a:hover { color: var(--text); }
 .nav a.active { color: var(--primary); border-bottom-color: var(--primary); }
-.header-cta { height: 44px; }
+.brand__text { min-width: 0; }
+.header-cta { height: 44px; flex-shrink: 0; white-space: nowrap; }
 .nav-toggle { display: none; color: var(--text); }
 
 .state { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 50vh; color: var(--muted); flex-direction: column; }
@@ -675,11 +676,14 @@ td { padding: 15px 22px; border-top: 1px solid var(--border); }
 }
 @media (max-width: 600px) {
   .container { padding: 0 16px; }
-  .header-inner { gap: 10px; }
-  .header-cta { height: 38px; padding: 0 14px; font-size: 14px; }
-  .nav-toggle { margin-left: 0; }
-  .brand { min-width: 0; }
-  .brand strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .header-inner { gap: 8px; height: 64px; }
+  .nav--open { top: 64px; }
+  .header-cta { height: 36px; padding: 0 12px; font-size: 13px; gap: 6px; margin-left: 4px; }
+  .nav-toggle { margin-left: 0; flex-shrink: 0; }
+  .brand { flex: 1 1 auto; min-width: 0; gap: 8px; }
+  .brand__logo { width: 34px; height: 34px; }
+  .brand__text { overflow: hidden; }
+  .brand strong { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .brand small { display: none; }
   .hero__main { padding: 24px 20px; }
   .hero h1 { font-size: 28px; }
