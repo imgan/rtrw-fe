@@ -7,11 +7,12 @@ const props = defineProps({
   pesan: { type: String, default: '' },
 });
 
-// wa.me butuh format internasional tanpa simbol: 0812… → 62812…
+// Nomor format internasional tanpa simbol: 0812… → 62812….
+// Langsung ke api.whatsapp.com (bukan wa.me): pengalihan wa.me merusak emoji di pesan menjadi "?".
 const href = computed(() => {
-  const digits = props.nomor.replace(/\D/g, '').replace(/^0/, '62');
-  const text = props.pesan ? `?text=${encodeURIComponent(props.pesan)}` : '';
-  return `https://wa.me/${digits}${text}`;
+  const params = new URLSearchParams({ phone: props.nomor.replace(/\D/g, '').replace(/^0/, '62') });
+  if (props.pesan) params.set('text', props.pesan);
+  return `https://api.whatsapp.com/send?${params}`;
 });
 </script>
 

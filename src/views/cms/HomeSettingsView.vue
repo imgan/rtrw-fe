@@ -33,15 +33,14 @@ const sections = [
     ],
   },
   {
-    key: 'siaga', title: 'Kartu Siaga Lingkungan', desc: 'Kartu bergambar di samping sambutan.',
+    key: 'siaga', title: 'Kartu Siaga Lingkungan',
+    desc: 'Kartu bergambar di samping sambutan. Info piket & jumlah personel diambil otomatis dari menu Jadwal Ronda.',
     fields: [
       { key: 'gambar', label: 'Foto Kegiatan', type: 'image', ratio: '2 / 1', span: 2 },
       { key: 'tag', label: 'Label di Foto' },
       { key: 'label', label: 'Label Kecil' },
       { key: 'judul', label: 'Judul', span: 2 },
       { key: 'deskripsi', label: 'Deskripsi', type: 'textarea', span: 2 },
-      { key: 'piket', label: 'Info Piket' },
-      { key: 'personel', label: 'Jumlah Personel' },
     ],
   },
   {

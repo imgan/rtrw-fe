@@ -1,8 +1,8 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
 import {
-  CircleAlert, Eye, EyeOff, FileText, Headset, House, IdCard, Info, Lock, LockKeyhole,
+  ArrowLeft, CircleAlert, Eye, EyeOff, FileText, Headset, House, IdCard, Info, Lock, LockKeyhole,
   LogIn, Megaphone, PhoneCall, Shield, ShieldCheck, TreePine, UserCog, UserRound, Wallet,
 } from '@lucide/vue';
 import BrandHeader from '@/components/BrandHeader.vue';
@@ -25,6 +25,13 @@ const imageFailed = ref(false);
 const formError = ref('');
 const errors = ref({});
 const form = reactive({ identifier: '', pin: '', username: '', password: '', remember: true });
+
+// NIK / No. WA hanya angka, maksimal 16 digit (spasi, tanda hubung, dan + dibuang).
+function onIdentifierInput(e) {
+  const digits = e.target.value.replace(/\D/g, '').slice(0, 16);
+  form.identifier = digits;
+  e.target.value = digits;
+}
 const isStaff = computed(() => portal.value === 'pengurus');
 
 const features = [
@@ -235,10 +242,12 @@ onMounted(async () => {
               <IdCard :size="20" />
               <input
                 id="identifier"
-                v-model="form.identifier"
+                :value="form.identifier"
                 class="input"
                 :class="{ 'input--invalid': errors.identifier }"
                 inputmode="numeric"
+                maxlength="16"
+                @input="onIdentifierInput"
                 autocomplete="username"
                 placeholder="Masukkan 16 digit NIK atau 08xxxxxxxx"
               />
@@ -297,6 +306,9 @@ onMounted(async () => {
             <LogIn v-else :size="20" />
             {{ portal === 'warga' ? 'Masuk ke Portal Warga' : 'Masuk ke Panel Pengurus' }}
           </button>
+          <RouterLink to="/" class="btn btn--ghost btn--block btn--lg back-home">
+            <ArrowLeft :size="20" /> Kembali ke Beranda
+          </RouterLink>
         </form>
 
         <div class="notice">
@@ -506,6 +518,7 @@ onMounted(async () => {
 .tabs button:not(.active):hover { background: #e7ebf2; }
 
 .form { margin-top: 32px; display: flex; flex-direction: column; gap: 22px; }
+.back-home { margin-top: -10px; } /* jarak lebih rapat dengan tombol Masuk */
 .form .field__label { font-size: 17px; }
 .form .field__hint, .form .field__error { font-size: 14px; }
 .field__row { display: flex; justify-content: space-between; align-items: baseline; }

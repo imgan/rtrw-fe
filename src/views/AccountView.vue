@@ -1,9 +1,9 @@
 <script setup>
-import { reactive, ref } from 'vue';
+import { onBeforeUnmount, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { KeyRound, LockKeyhole, ShieldAlert } from '@lucide/vue';
+import { KeyRound, LockKeyhole, MessageCircle, ShieldAlert } from '@lucide/vue';
 import { useAuthStore } from '@/stores/auth';
-import { errorMessage, fieldErrors } from '@/services/api';
+import api, { errorMessage, fieldErrors } from '@/services/api';
 import { useToast } from '@/composables/useToast';
 
 const auth = useAuthStore();
@@ -41,6 +41,67 @@ const isPin = (kind) => kind === 'pin';
 function onDigits(form, key, e) {
   form[key] = e.target.value.replace(/\D/g, '').slice(0, 6);
   e.target.value = form[key];
+}
+
+/* ---------- Ganti No. WhatsApp (OTP) ---------- */
+const isStaffPortal = () => auth.user?.portal === 'pengurus';
+const phone = reactive({ step: 'form', no_wa: '', secret: '', otp: '', sentTo: '', errors: {}, busy: false, resendIn: 0 });
+let resendTimer;
+
+function startResendTimer(seconds) {
+  clearInterval(resendTimer);
+  phone.resendIn = seconds;
+  resendTimer = setInterval(() => {
+    phone.resendIn -= 1;
+    if (phone.resendIn <= 0) clearInterval(resendTimer);
+  }, 1000);
+}
+onBeforeUnmount(() => clearInterval(resendTimer));
+
+function onPhoneInput(e) {
+  phone.no_wa = e.target.value.replace(/\D/g, '').slice(0, 15);
+  e.target.value = phone.no_wa;
+}
+
+async function requestOtp() {
+  phone.errors = {};
+  phone.busy = true;
+  try {
+    const secretKey = isStaffPortal() ? 'current_password' : 'current_pin';
+    const { data } = await api.post('/auth/change-phone/request', { no_wa: phone.no_wa, [secretKey]: phone.secret });
+    phone.sentTo = data.no_wa;
+    phone.step = 'otp';
+    phone.otp = '';
+    startResendTimer(data.resend_in);
+    toast.success(data.message);
+  } catch (err) {
+    const fe = fieldErrors(err);
+    phone.errors = { no_wa: fe.no_wa, secret: fe.current_pin || fe.current_password };
+    toast.error(errorMessage(err));
+  } finally {
+    phone.busy = false;
+  }
+}
+
+async function verifyOtp() {
+  phone.errors = {};
+  phone.busy = true;
+  try {
+    const { data } = await api.post('/auth/change-phone/verify', { otp: phone.otp });
+    await auth.fetchMe();
+    toast.success(data.message);
+    cancelPhone();
+  } catch (err) {
+    phone.errors = { otp: fieldErrors(err).otp || errorMessage(err) };
+    toast.error(errorMessage(err));
+  } finally {
+    phone.busy = false;
+  }
+}
+
+function cancelPhone() {
+  clearInterval(resendTimer);
+  Object.assign(phone, { step: 'form', no_wa: '', secret: '', otp: '', sentTo: '', errors: {}, resendIn: 0 });
 }
 
 async function submit(kind) {
@@ -148,6 +209,89 @@ async function submit(kind) {
         <span v-if="saving === kind" class="spinner" /> Simpan {{ FORMS[kind].label }}
       </button>
     </form>
+
+    <form v-if="!auth.mustChange" class="card panel" novalidate @submit.prevent="phone.step === 'form' ? requestOtp() : verifyOtp()">
+      <div class="panel__head">
+        <div class="cms-icon"><MessageCircle :size="20" /></div>
+        <div>
+          <h2>Ganti No. WhatsApp</h2>
+          <p>Dipakai untuk masuk dan menerima notifikasi. Nomor baru diverifikasi dengan kode OTP lewat WhatsApp.</p>
+        </div>
+      </div>
+
+      <div class="current-phone">No. WhatsApp saat ini: <strong>{{ auth.user?.no_wa || 'belum diisi' }}</strong></div>
+
+      <template v-if="phone.step === 'form'">
+        <div class="field">
+          <label class="field__label">No. WhatsApp Baru</label>
+          <input
+            :value="phone.no_wa"
+            inputmode="numeric"
+            maxlength="15"
+            autocomplete="tel"
+            placeholder="08xxxxxxxxxx"
+            class="input"
+            :class="{ 'input--invalid': phone.errors.no_wa }"
+            @input="onPhoneInput"
+          />
+          <span v-if="phone.errors.no_wa" class="field__error">{{ phone.errors.no_wa }}</span>
+          <span v-else class="field__hint">Pastikan nomor ini aktif di WhatsApp; kode OTP dikirim ke nomor ini.</span>
+        </div>
+        <div class="field">
+          <label class="field__label">{{ isStaffPortal() ? 'Password' : 'PIN' }} Saat Ini</label>
+          <input
+            v-if="isStaffPortal()"
+            v-model="phone.secret"
+            type="password"
+            autocomplete="current-password"
+            class="input"
+            :class="{ 'input--invalid': phone.errors.secret }"
+          />
+          <input
+            v-else
+            :value="phone.secret"
+            type="password"
+            inputmode="numeric"
+            maxlength="6"
+            autocomplete="current-password"
+            class="input"
+            :class="{ 'input--invalid': phone.errors.secret }"
+            @input="onDigits(phone, 'secret', $event)"
+          />
+          <span v-if="phone.errors.secret" class="field__error">{{ phone.errors.secret }}</span>
+          <span v-else class="field__hint">Untuk memastikan yang mengganti nomor adalah pemilik akun.</span>
+        </div>
+        <button class="btn btn--primary" type="submit" :disabled="phone.busy || !phone.no_wa || !phone.secret">
+          <span v-if="phone.busy" class="spinner" /> Kirim Kode OTP
+        </button>
+      </template>
+
+      <template v-else>
+        <p class="otp-info">Kode OTP 6 digit sudah dikirim ke WhatsApp <strong>{{ phone.sentTo }}</strong>. Berlaku 5 menit.</p>
+        <div class="field">
+          <label class="field__label">Kode OTP</label>
+          <input
+            :value="phone.otp"
+            inputmode="numeric"
+            maxlength="6"
+            autocomplete="one-time-code"
+            class="input otp-input"
+            :class="{ 'input--invalid': phone.errors.otp }"
+            @input="onDigits(phone, 'otp', $event)"
+          />
+          <span v-if="phone.errors.otp" class="field__error">{{ phone.errors.otp }}</span>
+        </div>
+        <div class="otp-actions">
+          <button class="btn btn--primary" type="submit" :disabled="phone.busy || phone.otp.length !== 6">
+            <span v-if="phone.busy" class="spinner" /> Verifikasi &amp; Simpan
+          </button>
+          <button class="btn btn--ghost" type="button" :disabled="phone.busy || phone.resendIn > 0" @click="phone.step = 'form'">
+            {{ phone.resendIn > 0 ? `Kirim ulang (${phone.resendIn} dtk)` : 'Kirim ulang / ganti nomor' }}
+          </button>
+          <button class="btn btn--ghost" type="button" :disabled="phone.busy" @click="cancelPhone">Batal</button>
+        </div>
+      </template>
+    </form>
   </div>
 </template>
 
@@ -162,4 +306,8 @@ async function submit(kind) {
 .panel__head h2 { font-size: 17px; }
 .panel__head p { color: var(--muted); font-size: 13px; margin-top: 2px; }
 .panel .btn { align-self: flex-start; }
+.current-phone { padding: 10px 12px; border-radius: var(--radius); background: var(--surface-muted); font-size: 14px; }
+.otp-info { font-size: 14px; color: var(--muted); }
+.otp-input { letter-spacing: 0.5em; font-size: 20px; font-weight: 700; text-align: center; max-width: 220px; }
+.otp-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 </style>

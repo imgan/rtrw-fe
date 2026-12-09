@@ -4,11 +4,12 @@ import { RouterLink } from 'vue-router';
 import {
   ArrowDown, ArrowRight, ArrowUp, BookOpen, Building2, CalendarDays, ChevronRight, CircleCheck, Clock, Download,
   FileText, House, Images, Landmark, Megaphone, MapPin, Menu, MessageSquare, Phone, Shield, ShieldAlert, ShieldCheck,
-  UserRound, UserCog, Users, Wallet, Wifi, X,
+  LayoutDashboard, LogIn, UserRound, Users, Wallet, Wifi, X,
 } from '@lucide/vue';
 import HeroSlider from '@/components/HeroSlider.vue';
 import WhatsAppButton from '@/components/WhatsAppButton.vue';
 import PhotoLightbox from '@/components/PhotoLightbox.vue';
+import BaseModal from '@/components/BaseModal.vue';
 import api, { assetUrl, errorMessage } from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
 import { formatDate, formatMonth, formatNumber, formatRupiah, today } from '@/utils/format';
@@ -22,6 +23,20 @@ const conditions = { baik: { label: 'Kondisi Baik', cls: 'chip--green' }, perbai
 
 const s = computed(() => home.value?.settings);
 const kas = computed(() => home.value?.kas);
+
+// Petugas ronda malam Minggu terdekat, dari menu Jadwal Ronda.
+const piketOpen = ref(false);
+const piket = computed(() => {
+  const r = home.value?.ronda || { petugas: [] };
+  const tanggal = r.tanggal
+    ? new Date(`${r.tanggal}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })
+    : '';
+  return {
+    petugas: r.petugas || [],
+    tanggal,
+    label: r.malam_ini ? 'Piket Malam ini' : `Piket Malam Minggu, ${tanggal}`,
+  };
+});
 
 const nav = [
   { label: 'Beranda', hash: '#top' },
@@ -91,7 +106,8 @@ onMounted(async () => {
         </nav>
 
         <RouterLink :to="auth.isAuthenticated ? '/cms' : '/login'" class="btn btn--primary header-cta">
-          <UserCog :size="18" /> Portal Pengurus RT
+          <LayoutDashboard v-if="auth.isAuthenticated" :size="18" /><LogIn v-else :size="18" />
+          {{ auth.isAuthenticated ? 'Dasbor' : 'Login' }}
         </RouterLink>
         <button class="nav-toggle" aria-label="Menu" @click="navOpen = !navOpen">
           <X v-if="navOpen" :size="22" /><Menu v-else :size="22" />
@@ -140,10 +156,17 @@ onMounted(async () => {
             <h3>{{ s.siaga.judul }}</h3>
             <p>{{ s.siaga.deskripsi }}</p>
           </div>
-          <div class="siaga__foot">
-            <span>{{ s.siaga.piket }}</span>
-            <strong>{{ s.siaga.personel }}</strong>
-          </div>
+          <button
+            type="button"
+            class="siaga__foot"
+            :class="{ 'siaga__foot--link': piket.petugas.length }"
+            :disabled="!piket.petugas.length"
+            :title="piket.petugas.length ? 'Lihat nama petugas' : 'Belum ada petugas terjadwal'"
+            @click="piketOpen = true"
+          >
+            <span>{{ piket.label }}</span>
+            <strong>{{ piket.petugas.length }} Personel <ChevronRight v-if="piket.petugas.length" :size="14" /></strong>
+          </button>
         </aside>
       </section>
 
@@ -407,6 +430,12 @@ onMounted(async () => {
     <WhatsAppButton v-if="s?.whatsapp?.nomor" :nomor="s.whatsapp.nomor" :label="s.whatsapp.label" :pesan="s.whatsapp.pesan" class="no-print" />
 
     <PhotoLightbox v-if="gallery" :photos="gallery.photos" :title="gallery.title" @close="gallery = null" />
+    <BaseModal v-if="piketOpen" title="Petugas Ronda" width="420px" @close="piketOpen = false">
+      <p class="piket-date">Malam Minggu, {{ piket.tanggal }} · {{ piket.petugas.length }} personel</p>
+      <ul class="piket-list">
+        <li v-for="nama in piket.petugas" :key="nama"><span class="avatar">{{ initial(nama) }}</span> {{ nama }}</li>
+      </ul>
+    </BaseModal>
 
     <!-- Footer -->
     <footer v-if="s" class="site-footer">
@@ -497,8 +526,18 @@ onMounted(async () => {
 .siaga__body { padding: 18px 20px 10px; flex: 1; }
 .siaga__body h3 { font-size: 17px; margin-top: 6px; }
 .siaga__body p { margin-top: 8px; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
-.siaga__foot { margin: 8px 20px 20px; padding: 12px 14px; border-radius: 10px; background: var(--surface-muted); display: flex; justify-content: space-between; font-size: 13px; }
-.siaga__foot strong { color: var(--primary); }
+.siaga__foot {
+  margin: 8px 20px 20px; padding: 12px 14px; border: 0; border-radius: 10px; background: var(--surface-muted);
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; font: inherit; font-size: 13px; color: inherit; text-align: left;
+}
+.siaga__foot strong { display: inline-flex; align-items: center; gap: 2px; color: var(--primary); white-space: nowrap; }
+.siaga__foot:disabled strong { color: var(--subtle); }
+.siaga__foot--link { cursor: pointer; transition: background 0.15s; }
+.siaga__foot--link:hover { background: var(--primary-soft); }
+.piket-date { margin: 0 0 12px; color: var(--subtle); font-size: 14px; }
+.piket-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.piket-list li { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.piket-list .avatar { width: 32px; height: 32px; font-size: 13px; }
 
 /* Stats */
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 24px; }
@@ -636,8 +675,11 @@ td { padding: 15px 22px; border-top: 1px solid var(--border); }
 }
 @media (max-width: 600px) {
   .container { padding: 0 16px; }
-  .header-cta { display: none; }
-  .nav-toggle { margin-left: auto; }
+  .header-inner { gap: 10px; }
+  .header-cta { height: 38px; padding: 0 14px; font-size: 14px; }
+  .nav-toggle { margin-left: 0; }
+  .brand { min-width: 0; }
+  .brand strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .brand small { display: none; }
   .hero__main { padding: 24px 20px; }
   .hero h1 { font-size: 28px; }

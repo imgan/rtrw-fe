@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
-  CalendarDays, Building2, LockKeyhole, FileText, GalleryHorizontal, Globe, Hammer, House, KeyRound, ReceiptText, LayoutDashboard, LogOut, Menu, Megaphone, PhoneCall, ShieldCheck, UserCog, Users,
+  CalendarCheck, CalendarDays, Building2, LockKeyhole, FileText, GalleryHorizontal, Globe, Hammer, House, KeyRound, ListChecks, ReceiptText, LayoutDashboard, LogOut, Menu, Megaphone, PhoneCall, ShieldCheck, UserCog, Users,
   Wallet, X,
 } from '@lucide/vue';
 import { useAuthStore } from '@/stores/auth';
@@ -31,7 +31,9 @@ const sections = [
   {
     title: 'Layanan Warga',
     items: [
-      { label: 'Surat Keterangan', icon: FileText, to: { name: 'cms-letters' }, permission: ['letters.manage', 'letters.acc_sekretaris', 'letters.acc_bendahara', 'letters.acc_ketua'] },
+      { label: 'Surat Keterangan', icon: FileText, to: { name: 'cms-letters' }, permission: ['letters.manage', 'letters.acc'] },
+      { label: 'Jenis Surat & Alur ACC', icon: ListChecks, to: { name: 'cms-letter-types' }, permission: 'letters.types' },
+      { label: 'Jadwal Ronda', icon: CalendarCheck, to: { name: 'cms-ronda' }, permission: 'ronda.manage' },
       { label: 'Pembayaran Warga', icon: ReceiptText, to: { name: 'cms-payments' }, permission: 'payments.manage' },
       { label: 'Pembangunan Lingkungan', icon: Hammer, to: { name: 'cms-projects' }, permission: 'projects.manage' },
     ],

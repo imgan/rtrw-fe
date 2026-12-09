@@ -97,7 +97,19 @@ const routes = [
         path: 'surat',
         name: 'cms-letters',
         component: () => import('@/views/layanan/LettersView.vue'),
-        meta: { title: 'Surat Keterangan', permission: ['letters.manage', 'letters.acc_sekretaris', 'letters.acc_bendahara', 'letters.acc_ketua'] },
+        meta: { title: 'Surat Keterangan', permission: ['letters.manage', 'letters.acc'] },
+      },
+      {
+        path: 'surat-jenis',
+        name: 'cms-letter-types',
+        component: () => import('@/views/layanan/LetterTypesView.vue'),
+        meta: { title: 'Jenis Surat & Alur ACC', permission: 'letters.types' },
+      },
+      {
+        path: 'ronda',
+        name: 'cms-ronda',
+        component: () => import('@/views/layanan/RondaView.vue'),
+        meta: { title: 'Jadwal Ronda', permission: 'ronda.manage' },
       },
       {
         path: 'surat-saya',

@@ -4,9 +4,13 @@ import { wargaOptions } from '@/services/layanan';
 
 const model = defineModel({ type: [Number, String], default: '' });
 const props = defineProps({ initial: { type: Object, default: null }, invalid: Boolean });
+const emit = defineEmits(['picked']);
 
 const search = ref('');
 const options = ref(props.initial ? [props.initial] : []);
+
+// Data lengkap warga terpilih, mis. untuk mengisi otomatis form lain.
+watch(model, (id) => emit('picked', options.value.find((o) => o.id === id) || null));
 
 async function load() {
   const found = await wargaOptions(search.value);

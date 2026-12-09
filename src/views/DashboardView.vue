@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
-import { Building2, CalendarDays, FileText, GalleryHorizontal, Globe, Hammer, House, KeyRound, ReceiptText, Megaphone, PhoneCall, UserCog, Users, Wallet } from '@lucide/vue';
+import { Building2, CalendarCheck, CalendarDays, FileText, GalleryHorizontal, Globe, Hammer, House, KeyRound, ListChecks, ReceiptText, Megaphone, PhoneCall, UserCog, Users, Wallet } from '@lucide/vue';
 import { useAuthStore } from '@/stores/auth';
 
 const auth = useAuthStore();
@@ -9,7 +9,9 @@ const auth = useAuthStore();
 const allModules = [
   { icon: FileText, title: 'Surat Saya', desc: 'Ajukan surat keterangan dan pantau proses ACC-nya.', to: 'my-letters' },
   { icon: ReceiptText, title: 'Pembayaran Saya', desc: 'Lihat dan cetak riwayat pembayaran iuran Anda.', to: 'my-payments' },
-  { icon: FileText, title: 'Surat Keterangan', desc: 'Proses ACC, tolak, dan cetak surat keterangan warga.', to: 'cms-letters', permission: ['letters.manage', 'letters.acc_sekretaris', 'letters.acc_bendahara', 'letters.acc_ketua'] },
+  { icon: FileText, title: 'Surat Keterangan', desc: 'Proses ACC, tolak, dan cetak surat keterangan warga.', to: 'cms-letters', permission: ['letters.manage', 'letters.acc'] },
+  { icon: ListChecks, title: 'Jenis Surat & Alur ACC', desc: 'Atur jenis surat dan siapa saja approvernya, berurutan.', to: 'cms-letter-types', permission: 'letters.types' },
+  { icon: CalendarCheck, title: 'Jadwal Ronda', desc: 'Susun giliran ronda malam Minggu dari warga dan cetak jadwalnya.', to: 'cms-ronda', permission: 'ronda.manage' },
   { icon: ReceiptText, title: 'Pembayaran Warga', desc: 'Catat, cari, dan cetak pembayaran bulanan warga.', to: 'cms-payments', permission: 'payments.manage' },
   { icon: Hammer, title: 'Pembangunan Lingkungan', desc: 'Catat kegiatan pembangunan, SK, jadwal, dan nilai projek.', to: 'cms-projects', permission: 'projects.manage' },
   { icon: House, title: 'Pengaturan Beranda', desc: 'Ubah sambutan, statistik warga, kartu siaga, denah wilayah, dan footer.', to: 'cms-home', permission: 'home.manage' },
